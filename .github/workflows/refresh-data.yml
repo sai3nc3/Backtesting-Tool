@@ -1,0 +1,36 @@
+name: Refresh Market Data
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Fetch latest 10y Yahoo Finance universe dataset
+        run: node scripts/fetch-market-data.mjs
+
+      - name: Commit updated dataset if changed
+        run: |
+          if git diff --quiet -- public/data/universe-dataset.json; then
+            echo "No changes to public/data/universe-dataset.json"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/universe-dataset.json
+          git commit -m "chore(data): refresh bundled universe dataset"
+          git push
