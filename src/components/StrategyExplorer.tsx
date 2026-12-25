@@ -1,14 +1,4 @@
 import { useState } from 'react';
-import {
-  BookOpen,
-  ChevronDown,
-  ChevronUp,
-  ExternalLink,
-  GitBranch,
-  Play,
-  Sparkles,
-  Trash2,
-} from 'lucide-react';
 import type { StrategyDefinition } from '../types/strategy';
 
 export interface StrategyExplorerProps {
@@ -22,15 +12,30 @@ const SIGNAL_LABELS: Record<StrategyDefinition['rules']['signalType'], string> =
   sma_trend: 'SMA Trend',
   relative_strength: 'Relative Strength',
   dual_momentum: 'Dual Momentum',
-  tsmom_vol_scaled: 'TSMOM Vol-Scaled',
+  tsmom_vol_scaled: 'Vol-Scaled TSMOM',
   low_volatility: 'Low Volatility',
+};
+
+const WEIGHTING_LABELS: Record<StrategyDefinition['rules']['weighting'], string> = {
+  equal: 'Equal Wt',
+  inverse_vol: 'Inverse Vol',
+  rank_weighted: 'Rank Wt',
+};
+
+const CADENCE_LABELS: Record<StrategyDefinition['rules']['rebalanceFrequency'], string> = {
+  weekly: 'Weekly',
+  monthly: 'Monthly',
+  quarterly: 'Quarterly',
 };
 
 function parseMermaidSteps(diagram: string): string[] {
   return diagram
     .split('\n')
     .map((line) => line.trim())
-    .filter((line) => line.length > 0 && !line.startsWith('flowchart') && !line.startsWith('graph'));
+    .filter(
+      (line) =>
+        line.length > 0 && !line.startsWith('flowchart') && !line.startsWith('graph')
+    );
 }
 
 export default function StrategyExplorer({
@@ -49,30 +54,39 @@ export default function StrategyExplorer({
   const customCount = strategies.filter((s) => s.source === 'pdf-custom').length;
 
   return (
-    <section className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-800 bg-slate-900/60 p-5">
-        <div>
-          <h2 className="text-lg font-semibold text-slate-100">
-            SSRN Quantitative Strategy Library
+    <section className="w-full">
+      {/* Section Masthead Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 bg-[#0d0d10] px-4 py-2.5">
+        <div className="flex items-center gap-3">
+          <h2 className="font-mono text-xs font-semibold tracking-wider uppercase text-zinc-100">
+            SSRN Quantitative Strategy Index
           </h2>
-          <p className="mt-1 text-sm text-slate-400">
-            Peer-reviewed tactical trend, relative strength, dual momentum, volatility-scaled TSMOM, and low-volatility strategies ready for deterministic sector backtesting.
-          </p>
-        </div>
-        <div className="flex items-center gap-2 font-mono text-xs">
-          <span className="rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1 text-slate-300">
-            {ssrnCount} Verified SSRN
+          <span className="hidden font-mono text-[11px] text-zinc-500 sm:inline">
+            Executable Empirical Rulesets
           </span>
+        </div>
+        <div className="flex items-center gap-4 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+          <span>{ssrnCount} SSRN Papers</span>
           {customCount > 0 && (
-            <span className="rounded-md border border-violet-500/40 bg-violet-500/10 px-2.5 py-1 text-violet-300">
-              {customCount} Custom Saved
-            </span>
+            <>
+              <span className="text-zinc-700">|</span>
+              <span className="text-zinc-200">{customCount} Custom Rules</span>
+            </>
           )}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        {strategies.map((strategy) => {
+      {/* Desktop Column Headers */}
+      <div className="hidden border-b border-zinc-800 bg-[#0b0b0d] px-4 py-2 font-mono text-[10px] tracking-wider uppercase text-zinc-500 lg:grid lg:grid-cols-12 lg:gap-4">
+        <div className="lg:col-span-2">Reference</div>
+        <div className="lg:col-span-5">Strategy / Academic Citation &amp; Thesis</div>
+        <div className="lg:col-span-3">Signal Specification</div>
+        <div className="text-right lg:col-span-2">Execution</div>
+      </div>
+
+      {/* Ledger Rows */}
+      <div className="divide-y divide-zinc-800 border-b border-zinc-800">
+        {strategies.map((strategy, index) => {
           const isExpanded = Boolean(expandedDiagrams[strategy.id]);
           const isActive = strategy.id === activeStrategyId;
           const mermaidLines = parseMermaidSteps(strategy.mermaidDiagram);
@@ -81,140 +95,91 @@ export default function StrategyExplorer({
             <article
               key={strategy.id}
               data-testid={`strategy-card-${strategy.id}`}
-              className={`flex flex-col justify-between rounded-xl border p-5 transition-colors ${
-                isActive
-                  ? 'border-emerald-500/60 bg-slate-900/90 shadow-lg shadow-emerald-950/20'
-                  : 'border-slate-800 bg-slate-900/60 hover:border-slate-700'
+              className={`px-4 py-4 transition-colors lg:grid lg:grid-cols-12 lg:items-start lg:gap-4 ${
+                isActive ? 'bg-[#121216]' : 'bg-[#09090b] hover:bg-[#0e0e11]'
               }`}
             >
-              <div className="space-y-4">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    {strategy.source === 'ssrn' && strategy.ssrnId ? (
-                      <a
-                        href={
-                          strategy.ssrnUrl ||
-                          `https://papers.ssrn.com/sol3/papers.cfm?abstract_id=${strategy.ssrnId}`
-                        }
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-full border border-sky-500/40 bg-sky-500/10 px-2.5 py-0.5 font-mono text-xs text-sky-300 hover:bg-sky-500/20"
-                      >
-                        <BookOpen className="h-3 w-3" />
-                        <span>SSRN #{strategy.ssrnId}</span>
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-violet-500/40 bg-violet-500/10 px-2.5 py-0.5 font-mono text-xs text-violet-300">
-                        <Sparkles className="h-3 w-3" />
-                        <span>Custom PDF Rule</span>
-                      </span>
-                    )}
-
-                    {strategy.year && (
-                      <span className="rounded-full border border-slate-700 bg-slate-950 px-2 py-0.5 font-mono text-xs text-slate-400">
-                        {strategy.year}
-                      </span>
-                    )}
-
-                    {isActive && (
-                      <span className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 font-mono text-xs text-emerald-300">
-                        Active
-                      </span>
-                    )}
-                  </div>
-
-                  {strategy.source === 'pdf-custom' && onDeleteCustomStrategy && (
-                    <button
-                      type="button"
-                      onClick={() => onDeleteCustomStrategy(strategy.id)}
-                      aria-label={`Delete custom strategy ${strategy.name}`}
-                      className="inline-flex items-center gap-1 rounded-md border border-rose-500/30 bg-rose-500/10 px-2 py-1 text-xs text-rose-300 hover:bg-rose-500/20"
+              {/* Column 1: Reference / SSRN ID */}
+              <div className="mb-2 flex flex-wrap items-center gap-2 lg:col-span-2 lg:mb-0 lg:flex-col lg:items-start lg:gap-1">
+                <div className="flex items-center gap-2 font-mono text-xs">
+                  <span className="text-zinc-600">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  {strategy.source === 'ssrn' && strategy.ssrnId ? (
+                    <a
+                      href={
+                        strategy.ssrnUrl ||
+                        `https://papers.ssrn.com/sol3/papers.cfm?abstract_id=${strategy.ssrnId}`
+                      }
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="border-b border-zinc-600 font-medium text-zinc-200 hover:border-zinc-100 hover:text-white"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
-                      <span>Delete</span>
-                    </button>
+                      <span>SSRN #{strategy.ssrnId}</span>
+                      <span className="ml-1 text-[10px] text-zinc-500">↗</span>
+                    </a>
+                  ) : (
+                    <span className="border border-zinc-700 bg-zinc-900 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-zinc-300">
+                      Custom Rule
+                    </span>
                   )}
                 </div>
 
+                <div className="flex items-center gap-2 font-mono text-[11px] text-zinc-500 lg:pl-5">
+                  {strategy.year && <span>Published {strategy.year}</span>}
+                  {isActive && (
+                    <span className="border border-zinc-300 bg-zinc-100 px-1.5 py-0.2 text-[10px] font-semibold uppercase tracking-wider text-zinc-950">
+                      Loaded
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Column 2: Title, Citation, Thesis, Rule Flow */}
+              <div className="space-y-2 lg:col-span-5">
                 <div>
-                  <h3 className="text-base font-semibold text-slate-100">
+                  <h3 className="text-sm font-semibold tracking-tight text-zinc-100">
                     {strategy.name}
                   </h3>
-                  <p className="mt-1 text-xs text-slate-400">
-                    <span className="font-medium text-slate-300">{strategy.paperTitle}</span>
-                    {' · '}
+                  <p className="mt-0.5 text-xs text-zinc-400">
+                    <span className="italic text-zinc-300">{strategy.paperTitle}</span>
+                    {' — '}
                     <span>{strategy.authors.join(', ')}</span>
                   </p>
                 </div>
 
-                <p className="text-sm leading-relaxed text-slate-300">
+                <p className="text-xs leading-relaxed text-zinc-400">
                   {strategy.thesisSummary}
                 </p>
 
-                <div className="flex flex-wrap gap-1.5 font-mono text-[11px]">
-                  <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-emerald-300">
-                    signal: {SIGNAL_LABELS[strategy.rules.signalType]} ({strategy.rules.signalType})
-                  </span>
-                  <span className="rounded border border-slate-700 bg-slate-950 px-2 py-0.5 text-slate-300">
-                    lookback: {strategy.rules.lookbackDays}d
-                  </span>
-                  <span className="rounded border border-slate-700 bg-slate-950 px-2 py-0.5 text-slate-300">
-                    topN: {strategy.rules.topN}
-                  </span>
-                  <span className="rounded border border-slate-700 bg-slate-950 px-2 py-0.5 text-slate-300">
-                    rebalance: {strategy.rules.rebalanceFrequency}
-                  </span>
-                  <span className="rounded border border-slate-700 bg-slate-950 px-2 py-0.5 text-slate-400">
-                    weight: {strategy.rules.weighting}
-                  </span>
-                  {strategy.rules.smaFilterDays && strategy.rules.useTrendFilter && (
-                    <span className="rounded border border-slate-700 bg-slate-950 px-2 py-0.5 text-slate-400">
-                      SMA gate: {strategy.rules.smaFilterDays}d
-                    </span>
-                  )}
-                  {strategy.rules.targetVol && (
-                    <span className="rounded border border-slate-700 bg-slate-950 px-2 py-0.5 text-slate-400">
-                      targetVol: {(strategy.rules.targetVol * 100).toFixed(0)}%
-                    </span>
-                  )}
-                </div>
-
-                <div className="rounded-lg border border-slate-800 bg-slate-950/80">
+                <div className="pt-0.5">
                   <button
                     type="button"
                     onClick={() => toggleDiagram(strategy.id)}
                     aria-expanded={isExpanded}
-                    className="flex w-full items-center justify-between px-3 py-2 text-left text-xs font-medium text-slate-300 hover:text-slate-100"
+                    className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-zinc-400 hover:text-zinc-100"
                   >
-                    <span className="inline-flex items-center gap-1.5">
-                      <GitBranch className="h-3.5 w-3.5 text-emerald-400" />
-                      <span>Rule Flowchart Preview (Mermaid)</span>
-                    </span>
-                    {isExpanded ? (
-                      <ChevronUp className="h-4 w-4 text-slate-400" />
-                    ) : (
-                      <ChevronDown className="h-4 w-4 text-slate-400" />
-                    )}
+                    <span>{isExpanded ? '−' : '+'}</span>
+                    <span>Rule Logic Graph</span>
                   </button>
 
                   {isExpanded && (
-                    <div className="border-t border-slate-800 p-3 space-y-2">
+                    <div className="mt-2 border border-zinc-800 bg-[#0d0d10] p-3 space-y-2">
                       <div className="space-y-1">
                         {mermaidLines.map((step, idx) => (
                           <div
                             key={`${strategy.id}-step-${idx}`}
-                            className="rounded border border-slate-800/80 bg-slate-900/70 px-2.5 py-1 font-mono text-[11px] text-slate-300"
+                            className="border-l-2 border-zinc-700 pl-2.5 font-mono text-[11px] text-zinc-300"
                           >
                             {step}
                           </div>
                         ))}
                       </div>
-                      <details className="text-[11px] text-slate-400">
-                        <summary className="cursor-pointer hover:text-slate-300">
-                          Raw Mermaid Source
+                      <details className="font-mono text-[10px] text-zinc-500">
+                        <summary className="cursor-pointer uppercase tracking-wider hover:text-zinc-300">
+                          Mermaid Definition
                         </summary>
-                        <pre className="mt-1.5 overflow-x-auto rounded bg-slate-900 p-2 font-mono text-[11px] text-emerald-300">
+                        <pre className="mt-1.5 overflow-x-auto border border-zinc-800 bg-[#09090b] p-2 font-mono text-[11px] text-zinc-300">
                           {strategy.mermaidDiagram}
                         </pre>
                       </details>
@@ -223,14 +188,73 @@ export default function StrategyExplorer({
                 </div>
               </div>
 
-              <div className="mt-5 flex items-center justify-end border-t border-slate-800/80 pt-4">
+              {/* Column 3: Structured Spec Grid */}
+              <div className="mt-3 grid grid-cols-2 gap-px border border-zinc-800 bg-zinc-800 font-mono text-[11px] sm:grid-cols-4 lg:col-span-3 lg:mt-0 lg:grid-cols-2">
+                <div className="bg-[#0d0d10] px-2.5 py-1.5">
+                  <div className="text-[9px] uppercase tracking-wider text-zinc-500">
+                    Signal
+                  </div>
+                  <div className="mt-0.5 truncate text-zinc-200">
+                    {SIGNAL_LABELS[strategy.rules.signalType]}
+                  </div>
+                </div>
+
+                <div className="bg-[#0d0d10] px-2.5 py-1.5">
+                  <div className="text-[9px] uppercase tracking-wider text-zinc-500">
+                    Lookback
+                  </div>
+                  <div className="mt-0.5 text-zinc-200">
+                    {strategy.rules.lookbackDays}D
+                    {strategy.rules.smaFilterDays && strategy.rules.useTrendFilter
+                      ? ` / SMA ${strategy.rules.smaFilterDays}`
+                      : strategy.rules.targetVol
+                        ? ` / ${(strategy.rules.targetVol * 100).toFixed(0)}% Vol`
+                        : ''}
+                  </div>
+                </div>
+
+                <div className="bg-[#0d0d10] px-2.5 py-1.5">
+                  <div className="text-[9px] uppercase tracking-wider text-zinc-500">
+                    Allocation
+                  </div>
+                  <div className="mt-0.5 text-zinc-200">
+                    Top {strategy.rules.topN} · {WEIGHTING_LABELS[strategy.rules.weighting]}
+                  </div>
+                </div>
+
+                <div className="bg-[#0d0d10] px-2.5 py-1.5">
+                  <div className="text-[9px] uppercase tracking-wider text-zinc-500">
+                    Cadence
+                  </div>
+                  <div className="mt-0.5 text-zinc-200">
+                    {CADENCE_LABELS[strategy.rules.rebalanceFrequency]}
+                  </div>
+                </div>
+              </div>
+
+              {/* Column 4: Actions */}
+              <div className="mt-3 flex items-center justify-end gap-2 lg:col-span-2 lg:mt-0">
+                {strategy.source === 'pdf-custom' && onDeleteCustomStrategy && (
+                  <button
+                    type="button"
+                    onClick={() => onDeleteCustomStrategy(strategy.id)}
+                    aria-label={`Delete custom strategy ${strategy.name}`}
+                    className="border border-zinc-800 bg-[#0d0d10] px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-wider text-zinc-400 hover:border-red-500/60 hover:text-red-400"
+                  >
+                    Delete
+                  </button>
+                )}
+
                 <button
                   type="button"
                   onClick={() => onLoadAndBacktest(strategy)}
-                  className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400"
+                  className={`border px-3 py-1.5 font-mono text-[11px] font-medium uppercase tracking-wider transition-colors ${
+                    isActive
+                      ? 'border-zinc-100 bg-zinc-100 text-zinc-950 hover:bg-white'
+                      : 'border-zinc-700 bg-zinc-900 text-zinc-100 hover:border-zinc-200 hover:bg-zinc-100 hover:text-zinc-950'
+                  }`}
                 >
-                  <Play className="h-4 w-4 fill-current" />
-                  <span>Load &amp; Backtest</span>
+                  Load &amp; Backtest
                 </button>
               </div>
             </article>

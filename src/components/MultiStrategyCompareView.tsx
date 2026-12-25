@@ -9,7 +9,6 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { AlertCircle, GitCompare } from 'lucide-react';
 import { SECTORS } from '../data/sectors';
 import { BacktestAdapter } from '../engine/backtestAdapter';
 import { DefaultSignalEngine } from '../engine/signalEngine';
@@ -31,7 +30,7 @@ export interface MultiStrategyCompareViewProps {
   defaultConfig: BacktestConfig;
 }
 
-const LINE_COLORS = ['#34d399', '#38bdf8', '#a78bfa', '#fb7185', '#2dd4bf'];
+const LINE_COLORS = ['#f4f4f5', '#60a5fa', '#d4d4d8', '#fb923c', '#93c5fd'];
 
 function formatPct(val: number, decimals = 2): string {
   if (!Number.isFinite(val)) return '—';
@@ -176,34 +175,32 @@ export default function MultiStrategyCompareView({
   const spyRef = runs[0]?.result.spyBenchmarkMetrics;
 
   return (
-    <section className="space-y-6">
-      <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-5 space-y-5">
+    <section className="w-full">
+      {/* Control Header & Strategy Selector */}
+      <div className="border-b border-zinc-800 bg-[#0d0d10] px-4 py-3 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <GitCompare className="h-4 w-4 text-emerald-400" />
-            <h2 className="text-base font-semibold text-slate-100">
-              Multi-Strategy Side-by-Side Comparison
-            </h2>
-          </div>
-          <span className="font-mono text-xs text-slate-400">
-            Select 2–5 strategies ({selectedIds.length}/5 selected)
+          <h2 className="font-mono text-xs font-semibold tracking-wider uppercase text-zinc-100">
+            Cross-Strategy Comparative Matrix
+          </h2>
+          <span className="font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+            {selectedIds.length} / 5 Active Series
           </span>
         </div>
 
-        {/* Strategy Selection Checkboxes */}
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Strategy Selection Strip */}
+        <div className="grid grid-cols-1 gap-px border border-zinc-800 bg-zinc-800 sm:grid-cols-2 lg:grid-cols-5">
           {strategies.map((s) => {
             const checked = selectedIds.includes(s.id);
             const disabled = !checked && selectedIds.length >= 5;
             return (
               <label
                 key={s.id}
-                className={`flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-xs transition ${
+                className={`flex cursor-pointer items-center gap-2 px-3 py-2 text-xs transition-colors ${
                   checked
-                    ? 'border-emerald-500/50 bg-emerald-500/10 text-slate-100'
+                    ? 'bg-zinc-900 text-zinc-100'
                     : disabled
-                      ? 'cursor-not-allowed border-slate-800 bg-slate-950/40 text-slate-500'
-                      : 'border-slate-800 bg-slate-950/70 text-slate-300 hover:border-slate-700'
+                      ? 'cursor-not-allowed bg-[#09090b] text-zinc-600'
+                      : 'bg-[#09090b] text-zinc-400 hover:bg-[#0e0e12] hover:text-zinc-200'
                 }`}
               >
                 <input
@@ -211,31 +208,31 @@ export default function MultiStrategyCompareView({
                   checked={checked}
                   disabled={disabled}
                   onChange={() => toggleStrategy(s.id)}
-                  className="h-4 w-4 rounded border-slate-600 bg-slate-950 text-emerald-500 focus:ring-emerald-500"
+                  className="h-3.5 w-3.5 accent-zinc-100"
                 />
-                <span className="truncate font-medium">{s.name}</span>
+                <span className="truncate font-mono text-[11px]">{s.shortName}</span>
               </label>
             );
           })}
         </div>
 
-        {/* Shared Controls */}
-        <div className="grid grid-cols-1 gap-3 border-t border-slate-800 pt-4 sm:grid-cols-3 lg:grid-cols-6">
-          <label className="block text-xs font-medium text-slate-300">
+        {/* Shared Parameter Strip */}
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+          <label className="block font-mono text-[10px] uppercase tracking-wider text-zinc-500">
             Mode
             <select
               aria-label="Compare Mode"
               value={mode}
               onChange={(e) => setMode(e.target.value as BacktestMode)}
-              className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100"
+              className="mt-1 h-8 w-full border border-zinc-800 bg-[#09090b] px-2 font-mono text-xs text-zinc-100 focus:border-zinc-300 focus:outline-none"
             >
-              <option value="cross-sector-rotation">cross-sector-rotation</option>
-              <option value="within-sector">within-sector</option>
-              <option value="sector-etf-timing">sector-etf-timing</option>
+              <option value="cross-sector-rotation">Cross-Sector Rotation</option>
+              <option value="within-sector">Within-Sector Equities</option>
+              <option value="sector-etf-timing">Sector ETF Timing</option>
             </select>
           </label>
 
-          <label className="block text-xs font-medium text-slate-300">
+          <label className="block font-mono text-[10px] uppercase tracking-wider text-zinc-500">
             Sector
             <select
               aria-label="Compare Sector"
@@ -251,7 +248,7 @@ export default function MultiStrategyCompareView({
                     : (e.target.value as SectorCode | 'CUSTOM')
                 )
               }
-              className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100"
+              className="mt-1 h-8 w-full border border-zinc-800 bg-[#09090b] px-2 font-mono text-xs text-zinc-100 focus:border-zinc-300 focus:outline-none"
             >
               {mode === 'cross-sector-rotation' && (
                 <option value="">All GICS Sectors</option>
@@ -265,117 +262,124 @@ export default function MultiStrategyCompareView({
             </select>
           </label>
 
-          <label className="block text-xs font-medium text-slate-300">
+          <label className="block font-mono text-[10px] uppercase tracking-wider text-zinc-500">
             Positioning
             <select
               aria-label="Compare Positioning"
               value={positioning}
               onChange={(e) => setPositioning(e.target.value as PositioningMode)}
-              className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100"
+              className="mt-1 h-8 w-full border border-zinc-800 bg-[#09090b] px-2 font-mono text-xs text-zinc-100 focus:border-zinc-300 focus:outline-none"
             >
-              <option value="long-only">long-only</option>
-              <option value="long-short">long-short</option>
+              <option value="long-only">Long Only</option>
+              <option value="long-short">Long / Short</option>
             </select>
           </label>
 
-          <label className="block text-xs font-medium text-slate-300">
+          <label className="block font-mono text-[10px] uppercase tracking-wider text-zinc-500">
             Capital ($)
             <input
               type="number"
               min={100}
               step={1000}
               value={initialCapital}
-              onChange={(e) => setInitialCapital(Math.max(100, Number(e.target.value) || 100000))}
-              className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-slate-100"
+              onChange={(e) =>
+                setInitialCapital(Math.max(100, Number(e.target.value) || 100000))
+              }
+              className="mt-1 h-8 w-full border border-zinc-800 bg-[#09090b] px-2 font-mono text-xs text-zinc-100 focus:border-zinc-300 focus:outline-none"
             />
           </label>
 
-          <label className="block text-xs font-medium text-slate-300">
-            Rebalance
+          <label className="block font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+            Cadence
             <select
               aria-label="Compare Rebalance"
               value={rebalanceFrequency}
-              onChange={(e) => setRebalanceFrequency(e.target.value as RebalanceFrequency)}
-              className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100"
+              onChange={(e) =>
+                setRebalanceFrequency(e.target.value as RebalanceFrequency)
+              }
+              className="mt-1 h-8 w-full border border-zinc-800 bg-[#09090b] px-2 font-mono text-xs text-zinc-100 focus:border-zinc-300 focus:outline-none"
             >
-              <option value="weekly">weekly</option>
-              <option value="monthly">monthly</option>
-              <option value="quarterly">quarterly</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+              <option value="quarterly">Quarterly</option>
             </select>
           </label>
 
-          <label className="block text-xs font-medium text-slate-300">
-            Slippage (bps)
+          <label className="block font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+            Cost (bps)
             <input
               type="number"
               min={0}
               max={500}
               value={slippageBps}
               onChange={(e) => setSlippageBps(Math.max(0, Number(e.target.value) || 0))}
-              className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-slate-100"
+              className="mt-1 h-8 w-full border border-zinc-800 bg-[#09090b] px-2 font-mono text-xs text-zinc-100 focus:border-zinc-300 focus:outline-none"
             />
           </label>
         </div>
       </div>
 
       {selectedIds.length < 2 && (
-        <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-200">
-          Select at least 2 strategies above for a side-by-side comparison.
+        <div className="border-b border-zinc-800 bg-[#0b0b0d] px-4 py-2.5 font-mono text-xs text-zinc-400">
+          SELECT AT LEAST 2 STRATEGIES TO COMPARE SERIES.
         </div>
       )}
 
       {errors.length > 0 && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-200"
+          className="border-b border-red-900/60 bg-red-950/20 px-4 py-2.5 font-mono text-xs text-red-300 space-y-0.5"
         >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
-          <div className="space-y-0.5">
-            {errors.map((err, i) => (
-              <div key={`cmp-err-${i}`}>{err}</div>
-            ))}
-          </div>
+          {errors.map((err, i) => (
+            <div key={`cmp-err-${i}`}>ERROR: {err}</div>
+          ))}
         </div>
       )}
 
       {runs.length > 0 && (
         <>
-          {/* Overlaid Equity Curve */}
-          <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
-            <div className="mb-3">
-              <h3 className="text-sm font-semibold text-slate-100">
-                Overlaid Multi-Strategy Equity Curves
+          {/* Comparative Equity Chart */}
+          <div className="border-b border-zinc-800 bg-[#09090b] p-4">
+            <div className="mb-2.5 flex items-center justify-between">
+              <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-300">
+                Overlaid Equity Trajectories vs. SPY
               </h3>
-              <p className="text-xs text-slate-400">
-                Daily portfolio equity trajectories compared against SPY baseline
-              </p>
+              <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                Net of {slippageBps} bps
+              </span>
             </div>
-            <div className="h-[340px] min-h-[280px] w-full">
+            <div className="h-[340px] w-full">
               <ResponsiveContainer width="100%" height={340}>
-                <LineChart data={chartData} margin={{ top: 8, right: 16, left: 8, bottom: 8 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                <LineChart data={chartData} margin={{ top: 6, right: 16, left: 4, bottom: 4 }}>
+                  <CartesianGrid stroke="#18181b" vertical={false} />
                   <XAxis
                     dataKey="date"
-                    stroke="#64748b"
-                    tick={{ fontSize: 11, fill: '#94a3b8' }}
-                    minTickGap={40}
+                    stroke="#3f3f46"
+                    tick={{ fontSize: 10, fill: '#71717a', fontFamily: 'IBM Plex Mono' }}
+                    minTickGap={45}
                   />
                   <YAxis
-                    stroke="#64748b"
-                    tick={{ fontSize: 11, fill: '#94a3b8' }}
+                    stroke="#3f3f46"
+                    tick={{ fontSize: 10, fill: '#71717a', fontFamily: 'IBM Plex Mono' }}
                     tickFormatter={(v) => `$${Math.round(Number(v) / 1000)}k`}
-                    width={65}
+                    width={56}
                   />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#0f172a',
-                      borderColor: '#334155',
-                      borderRadius: '0.5rem',
-                      fontSize: '12px',
+                      backgroundColor: '#0c0c0e',
+                      borderColor: '#27272a',
+                      borderRadius: '0px',
+                      fontFamily: 'IBM Plex Mono',
+                      fontSize: '11px',
                     }}
                     formatter={(value) => formatCurrency(Number(value))}
                   />
-                  <Legend wrapperStyle={{ fontSize: '12px' }} />
+                  <Legend
+                    wrapperStyle={{
+                      fontFamily: 'IBM Plex Mono',
+                      fontSize: '11px',
+                    }}
+                  />
                   {runs.map(({ strategy }, idx) => (
                     <Line
                       key={strategy.id}
@@ -383,7 +387,7 @@ export default function MultiStrategyCompareView({
                       dataKey={strategy.id}
                       name={strategy.shortName}
                       stroke={LINE_COLORS[idx % LINE_COLORS.length]}
-                      strokeWidth={2}
+                      strokeWidth={1.7}
                       dot={false}
                       isAnimationActive={false}
                     />
@@ -392,9 +396,9 @@ export default function MultiStrategyCompareView({
                     type="monotone"
                     dataKey="spyBenchmark"
                     name="SPY Benchmark"
-                    stroke="#fbbf24"
-                    strokeWidth={1.6}
-                    strokeDasharray="4 4"
+                    stroke="#52525b"
+                    strokeWidth={1.3}
+                    strokeDasharray="3 3"
                     dot={false}
                     isAnimationActive={false}
                   />
@@ -403,37 +407,37 @@ export default function MultiStrategyCompareView({
             </div>
           </div>
 
-          {/* Side-by-Side KPI Matrix */}
-          <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
-            <h3 className="mb-3 text-sm font-semibold text-slate-100">
-              Side-by-Side KPI Comparison Matrix
+          {/* Side-by-Side Tearsheet Ledger */}
+          <div className="border-b border-zinc-800 bg-[#09090b] p-4">
+            <h3 className="mb-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-300">
+              Comparative Performance Summary
             </h3>
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto border border-zinc-800">
               <table
                 data-testid="compare-kpi-table"
                 className="w-full border-collapse text-left font-mono text-xs tabular-nums"
               >
                 <thead>
-                  <tr className="border-b border-slate-800 text-slate-400">
-                    <th className="px-3 py-2 font-sans">Strategy</th>
-                    <th className="px-3 py-2 text-right">CAGR</th>
-                    <th className="px-3 py-2 text-right">Sharpe</th>
-                    <th className="px-3 py-2 text-right">Sortino</th>
-                    <th className="px-3 py-2 text-right">Max DD</th>
-                    <th className="px-3 py-2 text-right">Ann. Vol</th>
-                    <th className="px-3 py-2 text-right">Turnover</th>
-                    <th className="px-3 py-2 text-right">Win Mo.</th>
-                    <th className="px-3 py-2 text-right">Final Equity</th>
+                  <tr className="border-b border-zinc-800 bg-[#0d0d10] text-[10px] uppercase tracking-wider text-zinc-500">
+                    <th className="px-3 py-2 font-medium">Strategy</th>
+                    <th className="px-3 py-2 text-right font-medium">CAGR</th>
+                    <th className="px-3 py-2 text-right font-medium">Sharpe</th>
+                    <th className="px-3 py-2 text-right font-medium">Sortino</th>
+                    <th className="px-3 py-2 text-right font-medium">Max DD</th>
+                    <th className="px-3 py-2 text-right font-medium">Ann. Vol</th>
+                    <th className="px-3 py-2 text-right font-medium">Turnover</th>
+                    <th className="px-3 py-2 text-right font-medium">Win Mo.</th>
+                    <th className="px-3 py-2 text-right font-medium">Final Equity</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/70">
+                <tbody className="divide-y divide-zinc-800/80">
                   {runs.map(({ strategy, result }, idx) => {
                     const m = result.metrics;
                     return (
-                      <tr key={strategy.id} className="hover:bg-slate-800/40">
-                        <td className="px-3 py-2 font-sans font-semibold text-slate-100">
+                      <tr key={strategy.id} className="hover:bg-[#111115]">
+                        <td className="px-3 py-2 font-medium text-zinc-100">
                           <span
-                            className="mr-2 inline-block h-2.5 w-2.5 rounded-full"
+                            className="mr-2.5 inline-block h-2 w-2"
                             style={{
                               backgroundColor: LINE_COLORS[idx % LINE_COLORS.length],
                             }}
@@ -442,30 +446,30 @@ export default function MultiStrategyCompareView({
                         </td>
                         <td
                           className={`px-3 py-2 text-right ${
-                            m.cagrPct >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                            m.cagrPct >= 0 ? 'text-emerald-400' : 'text-red-400'
                           }`}
                         >
                           {formatPct(m.cagrPct)}
                         </td>
-                        <td className="px-3 py-2 text-right text-slate-200">
+                        <td className="px-3 py-2 text-right text-zinc-200">
                           {m.sharpeRatio.toFixed(2)}
                         </td>
-                        <td className="px-3 py-2 text-right text-slate-200">
+                        <td className="px-3 py-2 text-right text-zinc-200">
                           {m.sortinoRatio.toFixed(2)}
                         </td>
-                        <td className="px-3 py-2 text-right text-rose-400">
+                        <td className="px-3 py-2 text-right text-red-400">
                           {formatPct(m.maxDrawdownPct)}
                         </td>
-                        <td className="px-3 py-2 text-right text-slate-300">
+                        <td className="px-3 py-2 text-right text-zinc-300">
                           {formatPct(m.annualizedVolPct)}
                         </td>
-                        <td className="px-3 py-2 text-right text-slate-300">
+                        <td className="px-3 py-2 text-right text-zinc-300">
                           {formatPct(m.annualizedTurnoverPct, 1)}
                         </td>
-                        <td className="px-3 py-2 text-right text-slate-300">
+                        <td className="px-3 py-2 text-right text-zinc-300">
                           {formatPct(m.winRateMonthsPct, 1)}
                         </td>
-                        <td className="px-3 py-2 text-right font-semibold text-slate-100">
+                        <td className="px-3 py-2 text-right font-semibold text-zinc-100">
                           {formatCurrency(m.finalEquity)}
                         </td>
                       </tr>
@@ -473,9 +477,9 @@ export default function MultiStrategyCompareView({
                   })}
 
                   {spyRef && (
-                    <tr className="bg-amber-500/5 text-amber-200">
-                      <td className="px-3 py-2 font-sans font-semibold">
-                        <span className="mr-2 inline-block h-2.5 w-2.5 rounded-full bg-amber-400" />
+                    <tr className="bg-[#0d0d10] text-zinc-400">
+                      <td className="px-3 py-2 font-medium text-zinc-300">
+                        <span className="mr-2.5 inline-block h-2 w-2 bg-zinc-600" />
                         SPY Benchmark (Buy &amp; Hold)
                       </td>
                       <td className="px-3 py-2 text-right">{formatPct(spyRef.cagrPct)}</td>
@@ -493,7 +497,7 @@ export default function MultiStrategyCompareView({
                       <td className="px-3 py-2 text-right">
                         {formatPct(spyRef.winRateMonthsPct, 1)}
                       </td>
-                      <td className="px-3 py-2 text-right font-semibold">
+                      <td className="px-3 py-2 text-right font-semibold text-zinc-200">
                         {formatCurrency(spyRef.finalEquity)}
                       </td>
                     </tr>

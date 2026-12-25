@@ -1,12 +1,5 @@
 import { useState, type ChangeEvent } from 'react';
 import {
-  AlertCircle,
-  CheckCircle2,
-  Database,
-  RotateCcw,
-  Upload,
-} from 'lucide-react';
-import {
   mergeUniverseDataset,
   parseMarketDataUpload,
   type DetectedMarketFormat,
@@ -99,82 +92,99 @@ export default function DataUploadPanel({
   const activeTickers = Object.keys(activeDataset.series);
 
   return (
-    <section className="space-y-6">
-      <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-5 space-y-5">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h2 className="text-lg font-semibold text-slate-100">
-              Market Data Upload &amp; Universe Manager
-            </h2>
-            <p className="mt-1 text-sm text-slate-400">
-              Upload Yahoo Finance CSV, Stooq CSV, multi-ticker CSV, or Universe/Records JSON to extend or replace the active backtesting universe.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleReset}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:border-emerald-500/50 hover:text-emerald-300"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            <span>Reset to Bundled 67-Ticker Dataset</span>
-          </button>
+    <section className="w-full">
+      {/* Header Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 bg-[#0d0d10] px-4 py-2.5">
+        <div className="flex items-center gap-3">
+          <h2 className="font-mono text-xs font-semibold tracking-wider uppercase text-zinc-100">
+            Market Data Ingestion &amp; Universe Inventory
+          </h2>
+          <span className="hidden font-mono text-[11px] text-zinc-500 sm:inline">
+            Yahoo Finance · Stooq · Multi-Ticker CSV · JSON
+          </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {/* Mode Toggle */}
-          <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-4 space-y-2">
-            <span className="block text-xs font-semibold uppercase tracking-wider text-slate-300">
-              Dataset Integration Mode
-            </span>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                aria-pressed={mergeMode === 'merge'}
-                onClick={() => setMergeMode('merge')}
-                className={`rounded-lg border px-3 py-2 text-xs font-semibold transition ${
-                  mergeMode === 'merge'
-                    ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-300'
-                    : 'border-slate-800 bg-slate-900 text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                Merge into Active Universe
-              </button>
-              <button
-                type="button"
-                aria-pressed={mergeMode === 'replace'}
-                onClick={() => setMergeMode('replace')}
-                className={`rounded-lg border px-3 py-2 text-xs font-semibold transition ${
-                  mergeMode === 'replace'
-                    ? 'border-amber-500/60 bg-amber-500/15 text-amber-300'
-                    : 'border-slate-800 bg-slate-900 text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                Replace Universe
-              </button>
-            </div>
-            <p className="text-[11px] text-slate-400">
-              {mergeMode === 'merge'
-                ? 'Preserves existing GICS sectors & SPY benchmark while adding/updating uploaded tickers under CUSTOM.'
-                : 'Replaces the active universe entirely with only the uploaded tickers.'}
-            </p>
-          </div>
+        <button
+          type="button"
+          onClick={handleReset}
+          className="border border-zinc-700 bg-zinc-900 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-zinc-200 hover:border-zinc-300 hover:text-white"
+        >
+          Reset to Bundled 67-Ticker Dataset
+        </button>
+      </div>
 
-          {/* Optional Ticker Override & File Upload */}
-          <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-4 space-y-3">
-            <label className="block text-xs font-medium text-slate-300">
-              Optional Fallback Ticker (for single-ticker CSVs without Symbol column)
+      {errorMsg && (
+        <div
+          role="alert"
+          className="border-b border-red-900/60 bg-red-950/20 px-4 py-2.5 font-mono text-xs text-red-300"
+        >
+          ERROR: {errorMsg}
+        </div>
+      )}
+
+      {statusMsg && (
+        <div
+          role="status"
+          className="border-b border-zinc-800 bg-[#111114] px-4 py-2.5 font-mono text-xs text-zinc-200"
+        >
+          STATUS: {statusMsg}
+        </div>
+      )}
+
+      {/* Split Pane: Ingestion Controls + Universe Inventory */}
+      <div className="grid grid-cols-1 border-b border-zinc-800 lg:grid-cols-12">
+        {/* Left: Ingestion Form */}
+        <div className="border-b border-zinc-800 bg-[#09090b] p-4 space-y-4 lg:col-span-6 lg:border-r lg:border-b-0">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <span className="block font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                Integration Mode
+              </span>
+              <div className="mt-1 grid h-8 grid-cols-2 border border-zinc-800 bg-[#0d0d10]">
+                <button
+                  type="button"
+                  aria-pressed={mergeMode === 'merge'}
+                  onClick={() => setMergeMode('merge')}
+                  className={`font-mono text-[11px] uppercase tracking-wider transition-colors ${
+                    mergeMode === 'merge'
+                      ? 'bg-zinc-100 font-semibold text-zinc-950'
+                      : 'text-zinc-400 hover:text-zinc-200'
+                  }`}
+                >
+                  Merge
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={mergeMode === 'replace'}
+                  onClick={() => setMergeMode('replace')}
+                  className={`border-l border-zinc-800 font-mono text-[11px] uppercase tracking-wider transition-colors ${
+                    mergeMode === 'replace'
+                      ? 'bg-zinc-100 font-semibold text-zinc-950'
+                      : 'text-zinc-400 hover:text-zinc-200'
+                  }`}
+                >
+                  Replace
+                </button>
+              </div>
+            </div>
+
+            <label className="block font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+              Fallback Ticker (Single-Symbol CSV)
               <input
                 type="text"
                 value={defaultTicker}
                 onChange={(e) => setDefaultTicker(e.target.value)}
-                placeholder="e.g. QQQ (defaults to filename or CUSTOM)"
-                className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 font-mono text-xs text-slate-100 focus:border-emerald-500 focus:outline-none"
+                placeholder="QQQ"
+                className="mt-1 h-8 w-full border border-zinc-800 bg-[#0d0d10] px-2.5 font-mono text-xs uppercase text-zinc-100 placeholder:text-zinc-600 focus:border-zinc-300 focus:outline-none"
               />
             </label>
+          </div>
 
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-100 hover:bg-slate-700">
-              <Upload className="h-3.5 w-3.5 text-emerald-400" />
+          <div className="flex items-center justify-between border border-zinc-800 bg-[#0d0d10] px-3.5 py-3">
+            <span className="font-mono text-xs text-zinc-300">
+              Load local CSV or JSON price series
+            </span>
+            <label className="cursor-pointer border border-zinc-300 bg-zinc-100 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-950 hover:bg-white">
               <span>Upload CSV / JSON File</span>
               <input
                 type="file"
@@ -185,113 +195,95 @@ export default function DataUploadPanel({
               />
             </label>
           </div>
-        </div>
 
-        {/* Paste Area */}
-        <div className="space-y-2">
-          <label className="block text-xs font-medium text-slate-300">
-            Or Paste CSV / JSON Market Data Directly
-            <textarea
-              rows={6}
-              value={pastedText}
-              onChange={(e) => setPastedText(e.target.value)}
-              placeholder={'date,ticker,close\n2024-01-02,QQQ,405.20\n2024-01-03,QQQ,402.15'}
-              aria-label="Paste CSV or JSON market data"
-              className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 p-3 font-mono text-xs text-slate-100 focus:border-emerald-500 focus:outline-none"
-            />
-          </label>
-          <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={handlePasteSubmit}
-              disabled={!pastedText.trim()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <Database className="h-3.5 w-3.5" />
-              <span>Parse &amp; Apply Market Data</span>
-            </button>
-          </div>
-        </div>
+          <div className="space-y-2">
+            <label className="block font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+              Raw Price Series Input (CSV / JSON)
+              <textarea
+                rows={7}
+                value={pastedText}
+                onChange={(e) => setPastedText(e.target.value)}
+                placeholder={'date,ticker,close\n2024-01-02,QQQ,405.20\n2024-01-03,QQQ,402.15'}
+                aria-label="Paste CSV or JSON market data"
+                className="mt-1 w-full border border-zinc-800 bg-[#0d0d10] p-3 font-mono text-xs text-zinc-100 placeholder:text-zinc-600 focus:border-zinc-300 focus:outline-none"
+              />
+            </label>
 
-        {errorMsg && (
-          <div
-            role="alert"
-            className="flex items-start gap-2 rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-200"
-          >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
-            <span>{errorMsg}</span>
-          </div>
-        )}
-
-        {statusMsg && (
-          <div
-            role="status"
-            className="flex items-start gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs text-emerald-200"
-          >
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-            <span>{statusMsg}</span>
-          </div>
-        )}
-
-        {lastUpload && (
-          <div className="rounded-lg border border-slate-800 bg-slate-950/80 p-4 space-y-2.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                data-testid="detected-format-badge"
-                className="rounded-full border border-sky-500/40 bg-sky-500/10 px-2.5 py-0.5 font-mono text-xs font-semibold text-sky-300"
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={handlePasteSubmit}
+                disabled={!pastedText.trim()}
+                className="border border-zinc-100 bg-zinc-100 px-4 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-950 hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
               >
-                {FORMAT_LABELS[lastUpload.format]}
-              </span>
-              <span className="rounded border border-slate-700 bg-slate-900 px-2 py-0.5 font-mono text-xs text-slate-300">
-                {lastUpload.rowCount} valid rows
-              </span>
-              <span className="rounded border border-slate-700 bg-slate-900 px-2 py-0.5 font-mono text-xs text-slate-300">
-                {lastUpload.tickers.length} ticker(s): {lastUpload.tickers.join(', ')}
-              </span>
+                Parse &amp; Apply Market Data
+              </button>
             </div>
-            {lastUpload.warnings.length > 0 && (
-              <ul className="space-y-1 text-xs text-amber-300">
-                {lastUpload.warnings.map((w, idx) => (
-                  <li key={`warn-${idx}`}>• {w}</li>
-                ))}
-              </ul>
-            )}
           </div>
-        )}
-      </div>
 
-      {/* Active Universe Overview */}
-      <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-5 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold text-slate-100">
-            Active Universe Snapshot
-          </h3>
-          <span className="font-mono text-xs text-slate-400">
-            Source: {activeDataset.source} · {activeTickers.length} tickers
-            {isCustomDataset ? ' (Modified)' : ''}
-          </span>
+          {lastUpload && (
+            <div className="border border-zinc-800 bg-[#0d0d10] p-3 space-y-2 font-mono text-xs">
+              <div className="flex flex-wrap items-center gap-3">
+                <span
+                  data-testid="detected-format-badge"
+                  className="border border-zinc-300 bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-950"
+                >
+                  {FORMAT_LABELS[lastUpload.format]}
+                </span>
+                <span className="text-zinc-300">{lastUpload.rowCount} bars</span>
+                <span className="text-zinc-400">
+                  [{lastUpload.tickers.join(', ')}]
+                </span>
+              </div>
+              {lastUpload.warnings.length > 0 && (
+                <ul className="space-y-0.5 text-[11px] text-zinc-400">
+                  {lastUpload.warnings.map((w, idx) => (
+                    <li key={`warn-${idx}`}>- {w}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
         </div>
 
-        {customTickers.length > 0 && (
-          <div className="text-xs text-emerald-300">
-            Custom Uploaded Tickers ({customTickers.length}):{' '}
-            <span className="font-mono">{customTickers.join(', ')}</span>
-          </div>
-        )}
-
-        <div className="flex flex-wrap gap-1.5 font-mono text-[11px]">
-          {activeTickers.map((t) => (
-            <span
-              key={t}
-              className={`rounded border px-2 py-0.5 ${
-                customTickers.includes(t)
-                  ? 'border-amber-500/40 bg-amber-500/10 text-amber-200'
-                  : 'border-slate-800 bg-slate-950 text-slate-300'
-              }`}
-            >
-              {t} ({activeDataset.series[t]?.length ?? 0})
+        {/* Right: Active Universe Ticker Matrix */}
+        <div className="bg-[#0b0b0d] p-4 space-y-3 lg:col-span-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-2">
+            <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+              Active Universe Inventory
+            </h3>
+            <span className="font-mono text-[11px] text-zinc-500">
+              {activeDataset.source} · {activeTickers.length} symbols
+              {isCustomDataset ? ' (Modified)' : ''}
             </span>
-          ))}
+          </div>
+
+          {customTickers.length > 0 && (
+            <div className="border-l-2 border-zinc-200 bg-[#09090b] px-3 py-2 font-mono text-xs text-zinc-300">
+              CUSTOM SYMBOLS ({customTickers.length}): {customTickers.join(', ')}
+            </div>
+          )}
+
+          <div className="grid grid-cols-3 gap-px border border-zinc-800 bg-zinc-800 font-mono text-[11px] sm:grid-cols-4 md:grid-cols-5">
+            {activeTickers.map((t) => {
+              const isCustom = customTickers.includes(t);
+              return (
+                <div
+                  key={t}
+                  className={`flex items-center justify-between px-2.5 py-1.5 ${
+                    isCustom
+                      ? 'bg-zinc-900 font-semibold text-zinc-100'
+                      : 'bg-[#09090b] text-zinc-300'
+                  }`}
+                >
+                  <span>{t}</span>
+                  <span className="text-[10px] text-zinc-500">
+                    {activeDataset.series[t]?.length ?? 0}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

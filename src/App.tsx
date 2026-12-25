@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, Loader2, RefreshCw } from 'lucide-react';
 import BacktestWorkbench from './components/BacktestWorkbench';
 import DataUploadPanel from './components/DataUploadPanel';
 import LayoutHeader, { type AppTab } from './components/LayoutHeader';
@@ -186,7 +185,7 @@ export default function App({ initialDataset, initialTab = 'explore' }: AppProps
   const tickerCount = activeDataset ? Object.keys(activeDataset.series).length : 0;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="flex min-h-screen flex-col bg-[#09090b] text-zinc-100">
       <LayoutHeader
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -195,36 +194,28 @@ export default function App({ initialDataset, initialTab = 'explore' }: AppProps
         datasetSourceLabel={activeDataset?.source}
       />
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <main className="w-full flex-1">
         {isLoading && (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-slate-800 bg-slate-900/60 p-12 text-center">
-            <Loader2 className="h-8 w-8 animate-spin text-emerald-400" />
-            <p className="mt-3 text-sm font-medium text-slate-200">
-              Loading 10-year quantitative sector dataset...
-            </p>
-            <p className="mt-1 text-xs text-slate-400">
-              Initializing 67 tickers across 11 GICS sectors and SPY benchmark
-            </p>
+          <div className="border-b border-zinc-800 bg-[#0d0d10] px-6 py-12 font-mono text-xs text-zinc-400">
+            LOADING MARKET UNIVERSE (67 TICKERS · 11 GICS SECTORS · SPY)...
           </div>
         )}
 
         {!isLoading && loadError && (
           <div
             role="alert"
-            className="mx-auto max-w-xl rounded-xl border border-rose-500/40 bg-rose-500/10 p-6 text-center space-y-3"
+            className="border-b border-zinc-800 bg-[#0d0d10] px-6 py-6 space-y-3"
           >
-            <AlertCircle className="mx-auto h-8 w-8 text-rose-400" />
-            <h2 className="text-base font-semibold text-rose-200">
-              Dataset Load Error
-            </h2>
-            <p className="text-sm text-rose-300">{loadError}</p>
+            <div className="font-mono text-xs uppercase tracking-wider text-red-400">
+              Dataset Load Failure
+            </div>
+            <p className="font-mono text-xs text-zinc-300">{loadError}</p>
             <button
               type="button"
               onClick={() => void fetchBundledDataset()}
-              className="inline-flex items-center gap-2 rounded-lg bg-rose-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-rose-400"
+              className="border border-zinc-200 bg-zinc-100 px-3 py-1.5 font-mono text-xs font-medium uppercase tracking-wider text-zinc-950 hover:bg-white"
             >
-              <RefreshCw className="h-3.5 w-3.5" />
-              <span>Retry Loading Dataset</span>
+              Retry Load
             </button>
           </div>
         )}
@@ -286,7 +277,6 @@ export default function App({ initialDataset, initialTab = 'explore' }: AppProps
               />
             )}
 
-            {/* Keep signalOutput referenced for downstream inspection if needed */}
             <div className="sr-only" data-signal-id={signalOutput?.strategyId ?? ''} />
           </>
         )}

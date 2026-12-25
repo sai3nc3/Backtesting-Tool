@@ -1,16 +1,5 @@
 import { useState, type ChangeEvent, type DragEvent } from 'react';
 import {
-  AlertCircle,
-  BookmarkPlus,
-  CheckCircle2,
-  Download,
-  FileText,
-  FileUp,
-  Play,
-  Sliders,
-  Upload,
-} from 'lucide-react';
-import {
   buildMermaidDiagram,
   decipheredToStrategyDefinition,
   extractPdfFromArrayBuffer,
@@ -93,7 +82,7 @@ export default function PdfInspectorView({
   const [deciphered, setDeciphered] = useState<DecipheredPdfResult | null>(null);
   const [importedBase, setImportedBase] = useState<StrategyDefinition | null>(null);
 
-  const [strategyName, setStrategyName] = useState<string>('Custom PDF Quantitative Strategy');
+  const [strategyName, setStrategyName] = useState<string>('Custom Quantitative Strategy');
   const [rules, setRules] = useState<StrategyRuleConfig>(DEFAULT_RULES);
 
   const [showImportModal, setShowImportModal] = useState(false);
@@ -235,7 +224,11 @@ export default function PdfInspectorView({
     setErrorMsg(null);
     const strategy = buildCurrentStrategy();
     const json = exportStrategyJson(strategy);
-    const slug = strategy.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'strategy';
+    const slug =
+      strategy.name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '') || 'strategy';
     triggerDownload(`${slug}-rules.json`, json, 'application/json');
     setStatusMsg(`Exported rule JSON for "${strategy.name}".`);
   };
@@ -304,172 +297,176 @@ export default function PdfInspectorView({
   const activeSnippets = deciphered?.citedSnippets ?? importedBase?.citedSnippets ?? [];
 
   return (
-    <section className="space-y-6">
-      <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h2 className="text-lg font-semibold text-slate-100">
-              Client-Side PDF Strategy Decipherer &amp; Rule Editor
-            </h2>
-            <p className="mt-1 text-sm text-slate-400">
-              Upload any SSRN or academic quant paper PDF locally in your browser (zero API keys, zero network calls) to extract cited strategy rules, or import/export rule JSON.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-slate-500">
-              <FileUp className="h-3.5 w-3.5 text-sky-400" />
-              <span>Import Rule JSON File</span>
-              <input
-                type="file"
-                accept=".json,application/json"
-                onChange={handleImportJsonFile}
-                className="sr-only"
-              />
-            </label>
-            <button
-              type="button"
-              onClick={() => setShowImportModal((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-slate-500"
-            >
-              <Upload className="h-3.5 w-3.5 text-violet-400" />
-              <span>Import Rule JSON</span>
-            </button>
-          </div>
+    <section className="w-full">
+      {/* Top Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 bg-[#0d0d10] px-4 py-2.5">
+        <div className="flex items-center gap-3">
+          <h2 className="font-mono text-xs font-semibold tracking-wider uppercase text-zinc-100">
+            PDF Thesis Parser &amp; Rule Specification
+          </h2>
+          <span className="hidden font-mono text-[11px] text-zinc-500 sm:inline">
+            Local Client-Side Extraction (PDF.js)
+          </span>
         </div>
 
-        {/* Drag & drop PDF upload */}
-        <div
-          onDragOver={(e) => {
-            e.preventDefault();
-            setIsDragging(true);
-          }}
-          onDragLeave={() => setIsDragging(false)}
-          onDrop={handleDrop}
-          className={`mt-4 flex flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 text-center transition ${
-            isDragging
-              ? 'border-emerald-400 bg-emerald-500/10'
-              : 'border-slate-700 bg-slate-950/60 hover:border-slate-600'
-          }`}
-        >
-          <FileText className="h-8 w-8 text-emerald-400" />
-          <p className="mt-2 text-sm font-medium text-slate-200">
-            {isParsing
-              ? 'Extracting text & deciphering strategy rules...'
-              : 'Drop a quantitative research PDF here, or browse local file'}
-          </p>
-          <p className="mt-1 text-xs text-slate-400">
-            Supports selectable-text PDFs offline via pdfjs-dist
-          </p>
-          <label className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-lg bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-100 hover:bg-slate-700">
-            <Upload className="h-3.5 w-3.5" />
-            <span>Select PDF File</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="cursor-pointer border border-zinc-700 bg-zinc-900 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-zinc-200 hover:border-zinc-400 hover:text-white">
+            <span>Import Rule JSON File</span>
             <input
               type="file"
-              accept=".pdf,application/pdf"
-              aria-label="Upload PDF paper"
-              onChange={handleFileInputChange}
+              accept=".json,application/json"
+              onChange={handleImportJsonFile}
               className="sr-only"
             />
           </label>
+          <button
+            type="button"
+            onClick={() => setShowImportModal((v) => !v)}
+            className="border border-zinc-700 bg-zinc-900 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-zinc-200 hover:border-zinc-400 hover:text-white"
+          >
+            Import Rule JSON
+          </button>
         </div>
-
-        {showImportModal && (
-          <div className="mt-4 rounded-xl border border-violet-500/40 bg-slate-950 p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-slate-100">
-                Paste Strategy Rule JSON
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowImportModal(false)}
-                className="text-xs text-slate-400 hover:text-slate-200"
-              >
-                Close
-              </button>
-            </div>
-            <textarea
-              value={importJsonText}
-              onChange={(e) => setImportJsonText(e.target.value)}
-              rows={6}
-              placeholder='{"name":"My Strategy","rules":{"signalType":"dual_momentum","lookbackDays":252,"entryThreshold":0,"topN":3,"rebalanceFrequency":"monthly","weighting":"equal"}}'
-              aria-label="Paste Strategy JSON"
-              className="w-full rounded-lg border border-slate-700 bg-slate-900 p-3 font-mono text-xs text-slate-100 focus:border-emerald-500 focus:outline-none"
-            />
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => handleImportJsonSubmit(importJsonText)}
-                className="rounded-lg bg-violet-500 px-3.5 py-1.5 text-xs font-semibold text-slate-950 hover:bg-violet-400"
-              >
-                Parse &amp; Load Rule JSON
-              </button>
-            </div>
-          </div>
-        )}
-
-        {errorMsg && (
-          <div
-            role="alert"
-            className="mt-4 flex items-start gap-2.5 rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-sm text-rose-200"
-          >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
-            <span>{errorMsg}</span>
-          </div>
-        )}
-
-        {statusMsg && (
-          <div
-            role="status"
-            className="mt-4 flex items-start gap-2.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm text-emerald-200"
-          >
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-            <span>{statusMsg}</span>
-          </div>
-        )}
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left: Extracted Evidence & Cited Snippets */}
-        <div className="space-y-4 lg:col-span-6">
-          <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-5 space-y-4">
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-300">
-              Extracted Paper Thesis &amp; Citations
+      {/* Paste JSON Drawer */}
+      {showImportModal && (
+        <div className="border-b border-zinc-800 bg-[#0b0b0d] px-4 py-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="font-mono text-xs uppercase tracking-wider text-zinc-200">
+              Paste Strategy Rule JSON
             </h3>
+            <button
+              type="button"
+              onClick={() => setShowImportModal(false)}
+              className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 hover:text-zinc-200"
+            >
+              Close
+            </button>
+          </div>
+          <textarea
+            value={importJsonText}
+            onChange={(e) => setImportJsonText(e.target.value)}
+            rows={5}
+            placeholder='{"name":"My Strategy","rules":{"signalType":"dual_momentum","lookbackDays":252,"entryThreshold":0,"topN":3,"rebalanceFrequency":"monthly","weighting":"equal"}}'
+            aria-label="Paste Strategy JSON"
+            className="w-full border border-zinc-800 bg-[#09090b] p-3 font-mono text-xs text-zinc-100 focus:border-zinc-400 focus:outline-none"
+          />
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => handleImportJsonSubmit(importJsonText)}
+              className="border border-zinc-200 bg-zinc-100 px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-950 hover:bg-white"
+            >
+              Parse &amp; Load Rule JSON
+            </button>
+          </div>
+        </div>
+      )}
+
+      {errorMsg && (
+        <div
+          role="alert"
+          className="border-b border-red-900/60 bg-red-950/20 px-4 py-2.5 font-mono text-xs text-red-300"
+        >
+          ERROR: {errorMsg}
+        </div>
+      )}
+
+      {statusMsg && (
+        <div
+          role="status"
+          className="border-b border-zinc-800 bg-[#111114] px-4 py-2.5 font-mono text-xs text-zinc-200"
+        >
+          STATUS: {statusMsg}
+        </div>
+      )}
+
+      {/* Split Workstation Grid */}
+      <div className="grid grid-cols-1 border-b border-zinc-800 lg:grid-cols-12">
+        {/* Left Pane: PDF Intake + Extracted Citations */}
+        <div className="border-b border-zinc-800 lg:col-span-6 lg:border-r lg:border-b-0">
+          {/* Compact Drop Zone */}
+          <div className="border-b border-zinc-800 bg-[#0b0b0d] p-4">
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragging(true);
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={handleDrop}
+              className={`flex flex-wrap items-center justify-between gap-3 border border-dashed px-4 py-4 transition-colors ${
+                isDragging
+                  ? 'border-zinc-200 bg-zinc-900'
+                  : 'border-zinc-700 bg-[#09090b] hover:border-zinc-500'
+              }`}
+            >
+              <div>
+                <p className="font-mono text-xs font-medium text-zinc-200">
+                  {isParsing
+                    ? 'PARSING PDF DOCUMENT...'
+                    : 'Drop SSRN / academic PDF paper or select local file'}
+                </p>
+                <p className="mt-0.5 font-mono text-[11px] text-zinc-500">
+                  Selectable-text PDF · Processed locally in browser memory
+                </p>
+              </div>
+              <label className="cursor-pointer border border-zinc-300 bg-zinc-100 px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-950 hover:bg-white">
+                <span>Select PDF File</span>
+                <input
+                  type="file"
+                  accept=".pdf,application/pdf"
+                  aria-label="Upload PDF paper"
+                  onChange={handleFileInputChange}
+                  className="sr-only"
+                />
+              </label>
+            </div>
+          </div>
+
+          {/* Evidence & Snippets */}
+          <div className="p-4 space-y-4">
+            <div className="flex items-center justify-between border-b border-zinc-800 pb-2">
+              <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                Extracted Paper Thesis &amp; Citations
+              </h3>
+              {deciphered && (
+                <span className="font-mono text-[11px] text-zinc-500">
+                  {deciphered.pageCount} Pages
+                </span>
+              )}
+            </div>
 
             {deciphered || importedBase ? (
-              <div className="space-y-3">
+              <div className="space-y-4">
                 <div>
-                  <p className="text-base font-semibold text-slate-100">{activeTitle}</p>
+                  <p className="text-sm font-semibold text-zinc-100">{activeTitle}</p>
                   {activeAuthors.length > 0 && (
-                    <p className="mt-0.5 text-xs text-slate-400">
-                      Authors: {activeAuthors.join(', ')}
-                      {deciphered ? ` · ${deciphered.pageCount} pages` : ''}
+                    <p className="mt-0.5 font-mono text-xs text-zinc-400">
+                      {activeAuthors.join(', ')}
                     </p>
                   )}
                 </div>
 
                 {activeThesis && (
-                  <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
-                      Thesis Summary
+                  <div className="border-l-2 border-zinc-300 bg-[#0d0d10] px-3 py-2.5">
+                    <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                      Thesis Abstract
                     </div>
-                    <p className="mt-1 text-sm leading-relaxed text-slate-300">
+                    <p className="mt-1 text-xs leading-relaxed text-zinc-300">
                       {activeThesis}
                     </p>
                   </div>
                 )}
 
                 {activeConfidence.length > 0 && (
-                  <div className="space-y-1">
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                      Parser Confidence Notes
+                  <div className="space-y-1.5">
+                    <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                      Detection Log
                     </div>
-                    <ul className="space-y-1 text-xs text-slate-300">
+                    <ul className="divide-y divide-zinc-800/80 border border-zinc-800 bg-[#0d0d10] font-mono text-[11px] text-zinc-300">
                       {activeConfidence.map((note, idx) => (
-                        <li
-                          key={`note-${idx}`}
-                          className="rounded border border-slate-800 bg-slate-950/50 px-2.5 py-1.5"
-                        >
+                        <li key={`note-${idx}`} className="px-2.5 py-1.5">
                           {note}
                         </li>
                       ))}
@@ -478,218 +475,209 @@ export default function PdfInspectorView({
                 )}
 
                 <div className="space-y-2">
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                    Cited PDF Snippets ({activeSnippets.length})
+                  <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                    Cited Passages ({activeSnippets.length})
                   </div>
                   {activeSnippets.length > 0 ? (
-                    <div className="max-h-96 space-y-2 overflow-y-auto pr-1">
+                    <div className="max-h-96 divide-y divide-zinc-800 overflow-y-auto border border-zinc-800 bg-[#0d0d10]">
                       {activeSnippets.map((snippet) => (
-                        <div
-                          key={snippet.id}
-                          className="rounded-lg border border-slate-800 bg-slate-950/80 p-3 text-xs"
-                        >
-                          <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
-                            <span className="rounded bg-sky-500/20 px-2 py-0.5 font-mono text-[10px] font-semibold text-sky-300">
-                              Page {snippet.page}
+                        <div key={snippet.id} className="p-3 text-xs">
+                          <div className="mb-1.5 flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-wider">
+                            <span className="border border-zinc-700 bg-zinc-900 px-1.5 py-0.5 text-zinc-200">
+                              P.{String(snippet.page).padStart(2, '0')}
                             </span>
-                            <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[10px] uppercase text-slate-300">
+                            <span className="text-zinc-400">
                               {snippet.matchedCategory}
                             </span>
                             {snippet.matchedKeywords.map((kw) => (
                               <span
                                 key={`${snippet.id}-${kw}`}
-                                className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[10px] text-emerald-300"
+                                className="border border-zinc-800 bg-[#09090b] px-1.5 py-0.5 text-zinc-400"
                               >
                                 {kw}
                               </span>
                             ))}
                           </div>
-                          <p className="leading-relaxed text-slate-300">{snippet.text}</p>
+                          <p className="leading-relaxed text-zinc-300">{snippet.text}</p>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <p className="text-xs text-slate-500">
-                      No cited PDF snippets attached to this rule definition.
+                    <p className="font-mono text-xs text-zinc-500">
+                      No cited PDF passages attached to this rule specification.
                     </p>
                   )}
                 </div>
               </div>
             ) : (
-              <div className="rounded-lg border border-slate-800/80 bg-slate-950/50 p-6 text-center text-sm text-slate-400">
-                Upload a PDF or import Rule JSON to inspect cited thesis sentences and extracted lookbacks, or customize the executable rule form directly on the right.
+              <div className="border border-zinc-800 bg-[#0d0d10] p-6 font-mono text-xs text-zinc-500">
+                NO DOCUMENT LOADED. Drop a research PDF above to inspect extracted rules and page citations, or configure parameters directly in the specification pane.
               </div>
             )}
           </div>
         </div>
 
-        {/* Right: Editable StrategyRuleConfig Form */}
-        <div className="lg:col-span-6">
-          <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-5 space-y-4">
-            <div className="flex items-center gap-2">
-              <Sliders className="h-4 w-4 text-emerald-400" />
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-300">
-                Executable Strategy Rule Configuration
-              </h3>
-            </div>
+        {/* Right Pane: Rule Configuration Form */}
+        <div className="bg-[#0b0b0d] p-4 lg:col-span-6">
+          <div className="border-b border-zinc-800 pb-2">
+            <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+              Executable Rule Parameters
+            </h3>
+          </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-slate-300">
-                  Strategy Name
-                  <input
-                    type="text"
-                    value={strategyName}
-                    onChange={(e) => setStrategyName(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
-                  />
-                </label>
-              </div>
-
-              <label className="block text-xs font-medium text-slate-300">
-                Signal Type
-                <select
-                  value={rules.signalType}
-                  onChange={(e) => updateRule('signalType', e.target.value as SignalType)}
-                  className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
-                >
-                  <option value="sma_trend">sma_trend</option>
-                  <option value="relative_strength">relative_strength</option>
-                  <option value="dual_momentum">dual_momentum</option>
-                  <option value="tsmom_vol_scaled">tsmom_vol_scaled</option>
-                  <option value="low_volatility">low_volatility</option>
-                </select>
-              </label>
-
-              <label className="block text-xs font-medium text-slate-300">
-                Lookback (Trading Days)
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <label className="block font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+                Strategy Identifier / Title
                 <input
-                  type="number"
-                  min={1}
-                  max={1260}
-                  value={rules.lookbackDays}
-                  onChange={(e) => updateRule('lookbackDays', Number(e.target.value) || 210)}
-                  className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
+                  type="text"
+                  value={strategyName}
+                  onChange={(e) => setStrategyName(e.target.value)}
+                  className="mt-1 w-full border border-zinc-800 bg-[#09090b] px-3 py-2 font-sans text-xs text-zinc-100 focus:border-zinc-300 focus:outline-none"
                 />
-              </label>
-
-              <label className="block text-xs font-medium text-slate-300">
-                SMA Filter Days
-                <input
-                  type="number"
-                  min={1}
-                  max={1260}
-                  value={rules.smaFilterDays ?? 210}
-                  onChange={(e) => updateRule('smaFilterDays', Number(e.target.value) || 210)}
-                  className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
-                />
-              </label>
-
-              <div className="flex items-end pb-2">
-                <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-300">
-                  <input
-                    type="checkbox"
-                    checked={Boolean(rules.useTrendFilter)}
-                    onChange={(e) => updateRule('useTrendFilter', e.target.checked)}
-                    className="h-4 w-4 rounded border-slate-600 bg-slate-950 text-emerald-500 focus:ring-emerald-500"
-                  />
-                  <span>Use SMA Trend Filter Gate</span>
-                </label>
-              </div>
-
-              <label className="block text-xs font-medium text-slate-300">
-                Entry Threshold
-                <input
-                  type="number"
-                  step="0.01"
-                  value={rules.entryThreshold}
-                  onChange={(e) => updateRule('entryThreshold', Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
-                />
-              </label>
-
-              <label className="block text-xs font-medium text-slate-300">
-                Top N Assets
-                <input
-                  type="number"
-                  min={1}
-                  max={20}
-                  value={rules.topN}
-                  onChange={(e) => updateRule('topN', Math.max(1, Number(e.target.value) || 1))}
-                  className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
-                />
-              </label>
-
-              <label className="block text-xs font-medium text-slate-300">
-                Target Annual Volatility
-                <input
-                  type="number"
-                  step="0.01"
-                  min={0.01}
-                  max={1.0}
-                  value={rules.targetVol ?? 0.15}
-                  onChange={(e) => updateRule('targetVol', Number(e.target.value) || 0.15)}
-                  className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
-                />
-              </label>
-
-              <label className="block text-xs font-medium text-slate-300">
-                Rebalance Frequency
-                <select
-                  value={rules.rebalanceFrequency}
-                  onChange={(e) =>
-                    updateRule('rebalanceFrequency', e.target.value as RebalanceFrequency)
-                  }
-                  className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
-                >
-                  <option value="weekly">weekly</option>
-                  <option value="monthly">monthly</option>
-                  <option value="quarterly">quarterly</option>
-                </select>
-              </label>
-
-              <label className="block text-xs font-medium text-slate-300 sm:col-span-2">
-                Weighting Scheme
-                <select
-                  value={rules.weighting}
-                  onChange={(e) => updateRule('weighting', e.target.value as WeightingScheme)}
-                  className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
-                >
-                  <option value="equal">equal</option>
-                  <option value="inverse_vol">inverse_vol</option>
-                  <option value="rank_weighted">rank_weighted</option>
-                </select>
               </label>
             </div>
 
-            <div className="flex flex-wrap gap-2.5 border-t border-slate-800 pt-4">
-              <button
-                type="button"
-                onClick={handleSaveToLibrary}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20"
+            <label className="block font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+              Signal Family
+              <select
+                value={rules.signalType}
+                onChange={(e) => updateRule('signalType', e.target.value as SignalType)}
+                className="mt-1 w-full border border-zinc-800 bg-[#09090b] px-3 py-2 font-mono text-xs text-zinc-100 focus:border-zinc-300 focus:outline-none"
               >
-                <BookmarkPlus className="h-4 w-4" />
-                <span>Save to Local Library</span>
-              </button>
+                <option value="sma_trend">SMA Trend</option>
+                <option value="relative_strength">Relative Strength</option>
+                <option value="dual_momentum">Dual Momentum</option>
+                <option value="tsmom_vol_scaled">Vol-Scaled TSMOM</option>
+                <option value="low_volatility">Low Volatility</option>
+              </select>
+            </label>
 
-              <button
-                type="button"
-                onClick={handleExportRuleJson}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:border-slate-500"
-              >
-                <Download className="h-4 w-4 text-sky-400" />
-                <span>Export Rule JSON</span>
-              </button>
+            <label className="block font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+              Lookback (Trading Days)
+              <input
+                type="number"
+                min={1}
+                max={1260}
+                value={rules.lookbackDays}
+                onChange={(e) => updateRule('lookbackDays', Number(e.target.value) || 210)}
+                className="mt-1 w-full border border-zinc-800 bg-[#09090b] px-3 py-2 font-mono text-xs text-zinc-100 focus:border-zinc-300 focus:outline-none"
+              />
+            </label>
 
-              <button
-                type="button"
-                onClick={handleRunInBacktester}
-                className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400"
-              >
-                <Play className="h-4 w-4 fill-current" />
-                <span>Run in Backtester</span>
-              </button>
+            <label className="block font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+              SMA Filter Window (Days)
+              <input
+                type="number"
+                min={1}
+                max={1260}
+                value={rules.smaFilterDays ?? 210}
+                onChange={(e) => updateRule('smaFilterDays', Number(e.target.value) || 210)}
+                className="mt-1 w-full border border-zinc-800 bg-[#09090b] px-3 py-2 font-mono text-xs text-zinc-100 focus:border-zinc-300 focus:outline-none"
+              />
+            </label>
+
+            <div className="flex items-end pb-2">
+              <label className="inline-flex cursor-pointer items-center gap-2 font-mono text-[11px] text-zinc-300">
+                <input
+                  type="checkbox"
+                  checked={Boolean(rules.useTrendFilter)}
+                  onChange={(e) => updateRule('useTrendFilter', e.target.checked)}
+                  className="h-3.5 w-3.5 accent-zinc-100"
+                />
+                <span>Use SMA Trend Filter Gate</span>
+              </label>
             </div>
+
+            <label className="block font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+              Entry Return Threshold
+              <input
+                type="number"
+                step="0.01"
+                value={rules.entryThreshold}
+                onChange={(e) => updateRule('entryThreshold', Number(e.target.value))}
+                className="mt-1 w-full border border-zinc-800 bg-[#09090b] px-3 py-2 font-mono text-xs text-zinc-100 focus:border-zinc-300 focus:outline-none"
+              />
+            </label>
+
+            <label className="block font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+              Top N Holdings
+              <input
+                type="number"
+                min={1}
+                max={20}
+                value={rules.topN}
+                onChange={(e) => updateRule('topN', Math.max(1, Number(e.target.value) || 1))}
+                className="mt-1 w-full border border-zinc-800 bg-[#09090b] px-3 py-2 font-mono text-xs text-zinc-100 focus:border-zinc-300 focus:outline-none"
+              />
+            </label>
+
+            <label className="block font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+              Target Annual Volatility
+              <input
+                type="number"
+                step="0.01"
+                min={0.01}
+                max={1.0}
+                value={rules.targetVol ?? 0.15}
+                onChange={(e) => updateRule('targetVol', Number(e.target.value) || 0.15)}
+                className="mt-1 w-full border border-zinc-800 bg-[#09090b] px-3 py-2 font-mono text-xs text-zinc-100 focus:border-zinc-300 focus:outline-none"
+              />
+            </label>
+
+            <label className="block font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+              Rebalance Cadence
+              <select
+                value={rules.rebalanceFrequency}
+                onChange={(e) =>
+                  updateRule('rebalanceFrequency', e.target.value as RebalanceFrequency)
+                }
+                className="mt-1 w-full border border-zinc-800 bg-[#09090b] px-3 py-2 font-mono text-xs text-zinc-100 focus:border-zinc-300 focus:outline-none"
+              >
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+                <option value="quarterly">Quarterly</option>
+              </select>
+            </label>
+
+            <label className="block font-mono text-[10px] uppercase tracking-wider text-zinc-400 sm:col-span-2">
+              Portfolio Weighting
+              <select
+                value={rules.weighting}
+                onChange={(e) => updateRule('weighting', e.target.value as WeightingScheme)}
+                className="mt-1 w-full border border-zinc-800 bg-[#09090b] px-3 py-2 font-mono text-xs text-zinc-100 focus:border-zinc-300 focus:outline-none"
+              >
+                <option value="equal">Equal Weight</option>
+                <option value="inverse_vol">Inverse Volatility</option>
+                <option value="rank_weighted">Rank-Weighted</option>
+              </select>
+            </label>
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-zinc-800 pt-4">
+            <button
+              type="button"
+              onClick={handleSaveToLibrary}
+              className="border border-zinc-700 bg-zinc-900 px-3 py-1.5 font-mono text-[11px] font-medium uppercase tracking-wider text-zinc-200 hover:border-zinc-300 hover:text-white"
+            >
+              Save to Local Library
+            </button>
+
+            <button
+              type="button"
+              onClick={handleExportRuleJson}
+              className="border border-zinc-700 bg-zinc-900 px-3 py-1.5 font-mono text-[11px] font-medium uppercase tracking-wider text-zinc-200 hover:border-zinc-300 hover:text-white"
+            >
+              Export Rule JSON
+            </button>
+
+            <button
+              type="button"
+              onClick={handleRunInBacktester}
+              className="ml-auto border border-zinc-100 bg-zinc-100 px-4 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-950 hover:bg-white"
+            >
+              Run in Backtester
+            </button>
           </div>
         </div>
       </div>

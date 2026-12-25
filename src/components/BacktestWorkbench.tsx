@@ -1,4 +1,3 @@
-import { Play, SlidersHorizontal } from 'lucide-react';
 import { SECTORS } from '../data/sectors';
 import type {
   BacktestConfig,
@@ -79,60 +78,43 @@ export default function BacktestWorkbench({
   };
 
   return (
-    <section className="space-y-6">
-      <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <SlidersHorizontal className="h-4 w-4 text-emerald-400" />
-            <h2 className="text-base font-semibold text-slate-100">
-              Backtest Configuration Workbench
-            </h2>
-          </div>
-
-          <button
-            type="button"
-            onClick={onRunBacktest}
-            className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400"
-          >
-            <Play className="h-3.5 w-3.5 fill-current" />
-            <span>Run Backtest</span>
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <label className="block text-xs font-medium text-slate-300 lg:col-span-2">
+    <section className="w-full">
+      {/* Docked Horizontal Parameter Toolbar */}
+      <div className="border-b border-zinc-800 bg-[#0d0d10] px-4 py-3">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-12 xl:items-end">
+          <label className="block font-mono text-[10px] uppercase tracking-wider text-zinc-500 sm:col-span-2 xl:col-span-3">
             Strategy
             <select
               aria-label="Strategy"
               value={config.strategy.id}
               onChange={(e) => handleStrategyChange(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
+              className="mt-1 h-8 w-full border border-zinc-800 bg-[#09090b] px-2.5 font-mono text-xs text-zinc-100 focus:border-zinc-300 focus:outline-none"
             >
               {strategies.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.source === 'ssrn' && s.ssrnId
-                    ? `[SSRN #${s.ssrnId}] ${s.name}`
-                    : `[Custom] ${s.name}`}
+                    ? `[SSRN ${s.ssrnId}] ${s.name}`
+                    : `[CUSTOM] ${s.name}`}
                 </option>
               ))}
             </select>
           </label>
 
-          <label className="block text-xs font-medium text-slate-300">
+          <label className="block font-mono text-[10px] uppercase tracking-wider text-zinc-500 xl:col-span-2">
             Execution Mode
             <select
               aria-label="Execution Mode"
               value={config.mode}
               onChange={(e) => handleModeChange(e.target.value as BacktestMode)}
-              className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
+              className="mt-1 h-8 w-full border border-zinc-800 bg-[#09090b] px-2.5 font-mono text-xs text-zinc-100 focus:border-zinc-300 focus:outline-none"
             >
-              <option value="cross-sector-rotation">cross-sector-rotation</option>
-              <option value="within-sector">within-sector</option>
-              <option value="sector-etf-timing">sector-etf-timing</option>
+              <option value="cross-sector-rotation">Cross-Sector Rotation</option>
+              <option value="within-sector">Within-Sector Equities</option>
+              <option value="sector-etf-timing">Sector ETF Timing</option>
             </select>
           </label>
 
-          <label className="block text-xs font-medium text-slate-300">
+          <label className="block font-mono text-[10px] uppercase tracking-wider text-zinc-500 xl:col-span-2">
             Sector Universe
             <select
               aria-label="Sector"
@@ -142,7 +124,7 @@ export default function BacktestWorkbench({
                   : (config.sector ?? (availableSectors[0]?.code ?? 'CUSTOM'))
               }
               onChange={(e) => handleSectorChange(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
+              className="mt-1 h-8 w-full border border-zinc-800 bg-[#09090b] px-2.5 font-mono text-xs text-zinc-100 focus:border-zinc-300 focus:outline-none"
             >
               {config.mode === 'cross-sector-rotation' && (
                 <option value="">All GICS Sectors ({availableSectors.length})</option>
@@ -160,42 +142,46 @@ export default function BacktestWorkbench({
             </select>
           </label>
 
-          <div>
-            <span className="block text-xs font-medium text-slate-300">Positioning</span>
+          <div className="xl:col-span-2">
+            <span className="block font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+              Positioning
+            </span>
             <div
               role="group"
               aria-label="Positioning"
-              className="mt-1 grid grid-cols-2 rounded-lg border border-slate-700 bg-slate-950 p-0.5"
+              className="mt-1 grid h-8 grid-cols-2 border border-zinc-800 bg-[#09090b]"
             >
               <button
                 type="button"
+                aria-label="long-only"
                 aria-pressed={config.positioning === 'long-only'}
                 onClick={() => handlePositioningChange('long-only')}
-                className={`rounded-md py-1.5 text-xs font-semibold transition ${
+                className={`font-mono text-[11px] uppercase tracking-wider transition-colors ${
                   config.positioning === 'long-only'
-                    ? 'bg-emerald-500 text-slate-950'
-                    : 'text-slate-300 hover:text-slate-100'
+                    ? 'bg-zinc-100 font-semibold text-zinc-950'
+                    : 'text-zinc-400 hover:text-zinc-200'
                 }`}
               >
-                long-only
+                Long Only
               </button>
               <button
                 type="button"
+                aria-label="long-short"
                 aria-pressed={config.positioning === 'long-short'}
                 onClick={() => handlePositioningChange('long-short')}
-                className={`rounded-md py-1.5 text-xs font-semibold transition ${
+                className={`border-l border-zinc-800 font-mono text-[11px] uppercase tracking-wider transition-colors ${
                   config.positioning === 'long-short'
-                    ? 'bg-amber-500 text-slate-950'
-                    : 'text-slate-300 hover:text-slate-100'
+                    ? 'bg-zinc-100 font-semibold text-zinc-950'
+                    : 'text-zinc-400 hover:text-zinc-200'
                 }`}
               >
-                long-short
+                Long / Short
               </button>
             </div>
           </div>
 
-          <label className="block text-xs font-medium text-slate-300">
-            Initial Capital ($)
+          <label className="block font-mono text-[10px] uppercase tracking-wider text-zinc-500 xl:col-span-1">
+            Capital ($)
             <input
               type="number"
               min={100}
@@ -208,12 +194,12 @@ export default function BacktestWorkbench({
                   initialCapital: Math.max(100, Number(e.target.value) || 100000),
                 })
               }
-              className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
+              className="mt-1 h-8 w-full border border-zinc-800 bg-[#09090b] px-2 font-mono text-xs text-zinc-100 focus:border-zinc-300 focus:outline-none"
             />
           </label>
 
-          <label className="block text-xs font-medium text-slate-300">
-            Rebalance Cadence
+          <label className="block font-mono text-[10px] uppercase tracking-wider text-zinc-500 xl:col-span-1">
+            Cadence
             <select
               aria-label="Rebalance Frequency"
               value={config.rebalanceFrequency}
@@ -223,16 +209,16 @@ export default function BacktestWorkbench({
                   rebalanceFrequency: e.target.value as RebalanceFrequency,
                 })
               }
-              className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
+              className="mt-1 h-8 w-full border border-zinc-800 bg-[#09090b] px-2 font-mono text-xs text-zinc-100 focus:border-zinc-300 focus:outline-none"
             >
-              <option value="weekly">weekly</option>
-              <option value="monthly">monthly</option>
-              <option value="quarterly">quarterly</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+              <option value="quarterly">Quarterly</option>
             </select>
           </label>
 
-          <label className="block text-xs font-medium text-slate-300">
-            Slippage (bps)
+          <label className="block font-mono text-[10px] uppercase tracking-wider text-zinc-500 xl:col-span-1">
+            Cost (bps)
             <input
               type="number"
               min={0}
@@ -246,41 +232,54 @@ export default function BacktestWorkbench({
                   slippageBps: Math.max(0, Number(e.target.value) || 0),
                 })
               }
-              className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
+              className="mt-1 h-8 w-full border border-zinc-800 bg-[#09090b] px-2 font-mono text-xs text-zinc-100 focus:border-zinc-300 focus:outline-none"
             />
           </label>
+        </div>
 
-          <label className="block text-xs font-medium text-slate-300">
-            Start Date (Optional)
-            <input
-              type="date"
-              aria-label="Start Date"
-              value={config.startDate ?? ''}
-              onChange={(e) =>
-                onChangeConfig({
-                  ...config,
-                  startDate: e.target.value || undefined,
-                })
-              }
-              className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
-            />
-          </label>
+        {/* Secondary Date Window & Execute Strip */}
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800/80 pt-2.5">
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+              <span>Start</span>
+              <input
+                type="date"
+                aria-label="Start Date"
+                value={config.startDate ?? ''}
+                onChange={(e) =>
+                  onChangeConfig({
+                    ...config,
+                    startDate: e.target.value || undefined,
+                  })
+                }
+                className="h-7 border border-zinc-800 bg-[#09090b] px-2 font-mono text-[11px] text-zinc-200 focus:border-zinc-300 focus:outline-none"
+              />
+            </label>
 
-          <label className="block text-xs font-medium text-slate-300">
-            End Date (Optional)
-            <input
-              type="date"
-              aria-label="End Date"
-              value={config.endDate ?? ''}
-              onChange={(e) =>
-                onChangeConfig({
-                  ...config,
-                  endDate: e.target.value || undefined,
-                })
-              }
-              className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
-            />
-          </label>
+            <label className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+              <span>End</span>
+              <input
+                type="date"
+                aria-label="End Date"
+                value={config.endDate ?? ''}
+                onChange={(e) =>
+                  onChangeConfig({
+                    ...config,
+                    endDate: e.target.value || undefined,
+                  })
+                }
+                className="h-7 border border-zinc-800 bg-[#09090b] px-2 font-mono text-[11px] text-zinc-200 focus:border-zinc-300 focus:outline-none"
+              />
+            </label>
+          </div>
+
+          <button
+            type="button"
+            onClick={onRunBacktest}
+            className="h-7 border border-zinc-100 bg-zinc-100 px-3.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-950 transition-colors hover:bg-white"
+          >
+            Run Backtest
+          </button>
         </div>
       </div>
 
